@@ -17,6 +17,12 @@ LoopMaster에 기여해 주셔서 고맙습니다. 누구나 바로 기여할 �
 4. Never add secrets, personal data, or private material.
 5. Be kind — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+## Edit the bilingual prompts
+
+Update both entries of each rule pair in `integrations/prompts/policy.json`, preserving the first-match classification order. Run `python3 tools/generate_prompts.py` and include the generated changes to the system prompts, the bot recipe, and the Agent Skill. Check them with `python3 tools/generate_prompts.py --check` and `python3 -m unittest discover -s tests -p test_prompts.py`.
+
+Host guides should cite the official setup documentation, distinguish documented instructions from end-to-end tests, and offer a prompt-only fallback. Keep examples synthetic and do not include feedback exports, user task text, credentials, or local data stores.
+
 First-time contributors: issues labeled `good first issue` are a good start. Comment on an issue if you want to take it, but you don't have to wait for an answer.
 
 ## License

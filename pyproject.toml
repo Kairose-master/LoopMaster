@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loopmaster"
+version = "0.1.0"
+description = "An offline, host-independent agent loop advisor"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+rdf = ["rdflib>=7,<8", "pyshacl>=0.28,<1"]
+test = ["pytest>=8,<10", "jsonschema>=4,<5"]
+
+[project.scripts]
+loopmaster = "loopmaster.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Kairose-master/LoopMaster"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"loopmaster" = ["knowledge/*.json"]
+"loopmaster._vendor.engram" = ["schema.sql"]
+"loopmaster.memory" = ["data/*.ttl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

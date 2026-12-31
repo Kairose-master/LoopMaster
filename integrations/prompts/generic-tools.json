@@ -1,0 +1,240 @@
+[
+  {
+    "name": "loop_advise",
+    "description": "Recommend a classification, bounded stop rules, and separate verification.",
+    "parameters": {
+      "properties": {
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "attributes": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attributes"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Framework"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "task"
+      ],
+      "title": "loop_adviseArguments",
+      "type": "object"
+    },
+    "availability": "all"
+  },
+  {
+    "name": "loop_record_outcome",
+    "description": "Record success, fail or partial outcome for an existing recommendation.",
+    "parameters": {
+      "properties": {
+        "recommendation_id": {
+          "title": "Recommendation Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "human_minutes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Human Minutes"
+        },
+        "met_goal": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Met Goal"
+        }
+      },
+      "required": [
+        "recommendation_id",
+        "outcome"
+      ],
+      "title": "loop_record_outcomeArguments",
+      "type": "object"
+    },
+    "availability": "all"
+  },
+  {
+    "name": "loop_correct",
+    "description": "Queue untrusted feedback for local human review; cannot change approval gates.",
+    "parameters": {
+      "properties": {
+        "recommendation_id": {
+          "title": "Recommendation Id",
+          "type": "string"
+        },
+        "verdict": {
+          "title": "Verdict",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "replacement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replacement"
+        }
+      },
+      "required": [
+        "recommendation_id",
+        "verdict",
+        "note"
+      ],
+      "title": "loop_correctArguments",
+      "type": "object"
+    },
+    "availability": "all"
+  },
+  {
+    "name": "loop_framework_defaults",
+    "description": "Look up pinned framework stop defaults and their sources.",
+    "parameters": {
+      "properties": {
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Framework"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "title": "loop_framework_defaultsArguments",
+      "type": "object"
+    },
+    "availability": "all"
+  },
+  {
+    "name": "loop_review_queue",
+    "description": "List pending feedback and concept changes without approving them.",
+    "parameters": {
+      "properties": {},
+      "title": "loop_review_queueArguments",
+      "type": "object"
+    },
+    "availability": "all"
+  },
+  {
+    "name": "loop_memory_search",
+    "description": "Search scoped local Engram memory.",
+    "parameters": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "loop_memory_searchArguments",
+      "type": "object"
+    },
+    "availability": "engram"
+  },
+  {
+    "name": "loop_concept_propose",
+    "description": "Propose a split or merge for human review, without applying it.",
+    "parameters": {
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Concepts",
+          "type": "array"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "concepts",
+        "note"
+      ],
+      "title": "loop_concept_proposeArguments",
+      "type": "object"
+    },
+    "availability": "engram"
+  }
+]

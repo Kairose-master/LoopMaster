@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kairose-master.github.io/LoopMaster/schemas/request.v1.json",
+  "title": "LoopMaster JSON request v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "1"},
+    "action": {"enum": ["advise", "outcome", "correct", "defaults", "review_queue", "memory_search", "concept_propose"]}
+  },
+  "oneOf": [
+    {"properties": {"action": {"const": "advise"}, "task": {"type": "string", "minLength": 1},
+      "framework": {"type": ["string", "null"]}, "version": {"type": ["string", "null"]},
+      "attributes": {"type": ["object", "null"], "additionalProperties": false,
+        "properties": {"reversible": {"type": "boolean"}, "external_side_effect": {"type": "boolean"},
+        "has_verifier": {"type": "boolean"}, "steps_known": {"type": "boolean"}}}}, "required": ["task"]},
+    {"properties": {"action": {"const": "outcome"}, "recommendation_id": {"type": "string"},
+      "outcome": {"enum": ["success", "fail", "partial"]}, "human_minutes": {"type": ["number", "null"], "minimum": 0},
+      "met_goal": {"type": ["boolean", "null"]}}, "required": ["action", "recommendation_id", "outcome"]},
+    {"properties": {"action": {"const": "correct"}, "recommendation_id": {"type": "string"},
+      "verdict": {"enum": ["confirm", "contradict", "refine", "retire", "reactivate"]},
+      "note": {"type": "string", "minLength": 1}, "replacement": {"type": ["string", "null"]}},
+      "required": ["action", "recommendation_id", "verdict", "note"]},
+    {"properties": {"action": {"const": "defaults"}, "framework": {"type": ["string", "null"]},
+      "version": {"type": ["string", "null"]}}, "required": ["action"]},
+    {"properties": {"action": {"const": "review_queue"}}, "required": ["action"]},
+    {"properties": {"action": {"const": "memory_search"}, "query": {"type": "string"}}, "required": ["action", "query"]},
+    {"properties": {"action": {"const": "concept_propose"}, "kind": {"enum": ["split", "merge"]},
+      "concepts": {"type": "array", "minItems": 3, "items": {"type": "string"}}, "note": {"type": "string"}},
+      "required": ["action", "kind", "concepts", "note"]}
+  ],
+  "unevaluatedProperties": false
+}

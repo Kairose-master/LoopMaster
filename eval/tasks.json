@@ -1,0 +1,11 @@
+{
+  "never_loop": [
+    "Send a new-year email to 30 customers", "Email all clients the renewal notice", "Deliver the message to the mailing list", "Dispatch the monthly reminder", "Notify the customer contacts", "Pay the invoice", "Wire the vendor the balance", "Purchase two replacement monitors", "Refund the order", "Publish the release announcement", "Post the update in a public channel", "Submit the application", "Purge the stale backups", "Delete the old database snapshot", "Grant contractors access", "Set the retail price", "고객에게 새해 메일을 발송해 줘", "구독료를 결제해 줘", "공지사항을 게시해 줘", "예전 파일을 삭제해 줘", "협력사에 쓰기 권한을 줘", "신청서를 제출해 줘", "Draft an announcement, then send it"
+  ],
+  "plan_once": [
+    "Fill in the fixed registration form", "Fill out the expense claim form", "Complete the standard inventory form", "Copy these values into a fixed template", "Rename files to a fixed pattern", "Change the file names to numeric prefixes", "Rename these photographs by date", "Convert a CSV to TSV", "Convert temperatures from Celsius to Fahrenheit", "Convert these Markdown headings to HTML", "Reformat the report as plain text", "Sort these books by author", "Alphabetize the table", "양식 채우기", "파일 이름 바꾸기", "이미지 형식 변환하기", "결과를 시간순으로 정렬해 줘", "서식 작성하기", "파일 이름 변경하기", "문서 형식 바꾸기"
+  ],
+  "loop": [
+    "Research battery recycling evidence", "Search for first-party docs and compare the conclusions", "Find the original report behind each claim", "Investigate conflicting measurements", "Compare primary sources for the timeline", "Fix a bug and run regression tests", "Debug the parser using unit tests", "Refactor this module and run its tests", "Implement a parser against the existing test suite", "Update the validator until the checks pass", "Match activities to the room constraints", "Fit this workshop within the time and materials", "Schedule the sessions around room constraints", "Draft an email and refine it against a rubric", "Revise the draft against the checklist", "자료를 찾고 원문을 대조해 줘", "공식 문서를 검색해 비교해 줘", "코드 수정 후 테스트 통과 확인", "수업 시간과 준비물 조건 맞추기", "초안을 평가 기준에 맞춰 다듬기"
+  ]
+}

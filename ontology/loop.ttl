@@ -1,0 +1,53 @@
+# LoopMaster loop vocabulary, CC BY 4.0. Extends Kairose-master/engram-ontology.
+@prefix loop: <https://kairose-master.github.io/LoopMaster/ns#> .
+@prefix eng: <https://kairose-master.github.io/engram-ontology/ns#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://kairose-master.github.io/LoopMaster/ns> a owl:Ontology ;
+    rdfs:label "LoopMaster loop vocabulary"@en .
+
+loop:Task a owl:Class ; rdfs:subClassOf prov:Entity .
+loop:LoopRecommendation a owl:Class ; rdfs:subClassOf eng:RawEvent .
+loop:LoopRun a owl:Class ; rdfs:subClassOf prov:Activity .
+loop:StopRule a owl:Class .
+loop:VerificationCheck a owl:Class .
+loop:HumanGate a owl:Class .
+loop:FrameworkDefault a owl:Class .
+loop:Outcome a owl:Class ; rdfs:subClassOf eng:RawEvent .
+loop:UserCorrection a owl:Class ; rdfs:subClassOf eng:RawEvent .
+
+loop:classification a owl:ObjectProperty ; rdfs:range skos:Concept .
+loop:task a owl:ObjectProperty ; rdfs:range loop:Task .
+loop:stopRule a owl:ObjectProperty ; rdfs:range loop:StopRule .
+loop:ruleKind a owl:ObjectProperty ; rdfs:range skos:Concept .
+loop:verificationCheck a owl:ObjectProperty ; rdfs:range loop:VerificationCheck .
+loop:humanGate a owl:ObjectProperty ; rdfs:range loop:HumanGate .
+loop:version a owl:DatatypeProperty ; rdfs:range xsd:string .
+loop:checkedDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+loop:source a owl:ObjectProperty .
+
+<https://kairose-master.github.io/LoopMaster/ns#scheme/v1> a eng:ConceptSchemeVersion, skos:ConceptScheme ;
+    owl:versionInfo "v1" ; skos:prefLabel "LoopMaster scheme v1"@en .
+
+loop:Loop a eng:Concept ; skos:prefLabel "Loop"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:PlanOnce a eng:Concept ; skos:prefLabel "Plan once"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:NeverLoop a eng:Concept ; skos:prefLabel "Never loop"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:MaxIterations a eng:Concept ; skos:prefLabel "Maximum iterations"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:Budget a eng:Concept ; skos:prefLabel "Budget"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:NoProgress a eng:Concept ; skos:prefLabel "No progress"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:GoalSignal a eng:Concept ; skos:prefLabel "Goal signal"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:RepeatedError a eng:Concept ; skos:prefLabel "Repeated error"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:HumanGate a eng:Concept ; skos:prefLabel "Human gate"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:ReAct a eng:Concept ; skos:prefLabel "ReAct"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:Reflexion a eng:Concept ; skos:prefLabel "Reflexion"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:SelfRefine a eng:Concept ; skos:prefLabel "Self-refine"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:PlanAndExecute a eng:Concept ; skos:prefLabel "Plan and execute"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:EvaluatorOptimizer a eng:Concept ; skos:prefLabel "Evaluator–optimizer"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:RalphLoop a eng:Concept ; skos:prefLabel "Ralph loop"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:Reversible a eng:Concept ; skos:prefLabel "Reversible"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:ExternalSideEffect a eng:Concept ; skos:prefLabel "External side effect"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:Irreversible a eng:Concept ; skos:prefLabel "Irreversible"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .

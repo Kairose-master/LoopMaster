@@ -4,12 +4,20 @@ labels: [bug]
 body:
   - type: textarea
     id: what
-    attributes: {label: What happened?, description: "Include the task you gave and the answer you got."}
+    attributes:
+      label: What happened?
+      description: Provide a synthetic or redacted task and the relevant output. Do not paste secrets, private task text, or memory exports. Follow SECURITY.md for vulnerabilities.
     validations: {required: true}
   - type: textarea
     id: expected
-    attributes: {label: What did you expect?}
+    attributes:
+      label: What did you expect?
     validations: {required: true}
   - type: input
     id: host
     attributes: {label: Agent host and version, placeholder: "e.g. Grok Bot, OpenBot, Claude Code 2.x"}
+  - type: input
+    id: interface
+    attributes:
+      label: Interface and memory mode
+      placeholder: CLI with --memory none, MCP with engram, or prompt only

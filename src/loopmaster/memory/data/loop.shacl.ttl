@@ -1,0 +1,26 @@
+# LoopMaster domain constraints, CC BY 4.0.
+@prefix loop: <https://kairose-master.github.io/LoopMaster/ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+loop:RecommendationShape a sh:NodeShape ;
+    sh:targetClass loop:LoopRecommendation ;
+    sh:property [ sh:path loop:classification ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in (loop:Loop loop:PlanOnce loop:NeverLoop) ] ;
+    sh:or (
+        [ sh:property [ sh:path loop:classification ; sh:hasValue loop:PlanOnce ] ]
+        [ sh:property [ sh:path loop:classification ; sh:hasValue loop:Loop ] ;
+          sh:property [ sh:path loop:stopRule ;
+                        sh:qualifiedValueShape [ sh:class loop:StopRule ;
+                            sh:property [ sh:path loop:ruleKind ; sh:hasValue loop:MaxIterations ] ] ;
+                        sh:qualifiedMinCount 1 ] ;
+          sh:property [ sh:path loop:verificationCheck ; sh:minCount 1 ; sh:class loop:VerificationCheck ] ]
+        [ sh:property [ sh:path loop:classification ; sh:hasValue loop:NeverLoop ] ;
+          sh:property [ sh:path loop:humanGate ; sh:minCount 1 ; sh:class loop:HumanGate ] ]
+    ) .
+
+loop:FrameworkDefaultShape a sh:NodeShape ;
+    sh:targetClass loop:FrameworkDefault ;
+    sh:property [ sh:path loop:version ; sh:minCount 1 ; sh:minLength 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path loop:checkedDate ; sh:minCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path loop:source ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kairose-master.github.io/LoopMaster/schemas/advice.v1.json",
+  "title": "LoopMaster advice v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "classification", "reasons", "evidence", "confidence", "human_gates", "needs_review", "stop_rules", "verification_plan"],
+  "$defs": {"nonemptyList": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
+  "properties": {
+    "schema_version": {"const": "1"},
+    "classification": {"enum": ["never_loop", "plan_once", "loop"]},
+    "reasons": {"$ref": "#/$defs/nonemptyList"},
+    "evidence": {"$ref": "#/$defs/nonemptyList"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "human_gates": {"$ref": "#/$defs/nonemptyList"},
+    "needs_review": {"type": "boolean"},
+    "stop_rules": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {
+      "kind": {"enum": ["max_iterations", "budget", "no_progress", "goal_signal", "repeated_error", "human_gate"]},
+      "limit": {"type": "integer", "minimum": 1}
+    }}},
+    "verification_plan": {"$ref": "#/$defs/nonemptyList"},
+    "recommendation_id": {"type": "string"},
+    "warnings": {"$ref": "#/$defs/nonemptyList"}
+  },
+  "if": {"properties": {"classification": {"const": "loop"}}},
+  "then": {"properties": {"stop_rules": {"minItems": 6, "contains": {"required": ["kind", "limit"], "properties": {"kind": {"const": "max_iterations"}}}}}},
+  "else": {"properties": {"stop_rules": {"maxItems": 0}}}
+}

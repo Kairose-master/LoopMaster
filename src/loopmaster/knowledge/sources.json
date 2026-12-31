@@ -1,0 +1,10 @@
+{
+  "agents": {"source": "https://www.anthropic.com/research/building-effective-agents", "finding": "Use environmental feedback, human checkpoints, and stopping conditions."},
+  "react": {"source": "https://arxiv.org/abs/2210.03629", "finding": "HotpotQA exact match: ReAct 27.4, CoT 29.4, ReAct→CoT-SC 35.1. ALFWorld best-of-six: ReAct 71, Act 45."},
+  "brittle": {"source": "https://arxiv.org/abs/2405.13966", "finding": "ALFWorld success fell to 1.6, 5.2, 0 and 6.6 percent across the four models when both exemplars came from a different task."},
+  "reflexion": {"source": "https://arxiv.org/abs/2303.11366", "finding": "Record verbal feedback across trials."},
+  "self_refine": {"source": "https://arxiv.org/abs/2303.17651", "finding": "Generate, critique and revise using the same model."},
+  "lats": {"source": "https://arxiv.org/abs/2310.04406", "finding": "Search with evaluation and reflection; bound search cost explicitly."},
+  "plan_solve": {"source": "https://arxiv.org/abs/2305.04091", "finding": "Plan subtasks before execution."},
+  "ralph": {"source": "https://ghuntley.com/ralph/", "finding": "Repeated coding sessions need an explicit external stop condition."}
+}
