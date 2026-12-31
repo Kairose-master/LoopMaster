@@ -5,11 +5,35 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "loopmaster"
 version = "0.1.0"
-description = "An offline, host-independent agent loop advisor"
+description = "Advise coding agents what to loop, plan once, or never loop, with stop rules and separate verification"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
 requires-python = ">=3.10"
+authors = [{name = "Jinu Jang"}]
+keywords = [
+    "ai-agents",
+    "agent-loop",
+    "mcp",
+    "claude-code",
+    "cursor",
+    "codex",
+    "stop-rules",
+    "human-in-the-loop",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -21,7 +45,11 @@ test = ["pytest>=8,<10", "jsonschema>=4,<5"]
 loopmaster = "loopmaster.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/Kairose-master/LoopMaster"
 Repository = "https://github.com/Kairose-master/LoopMaster"
+Documentation = "https://github.com/Kairose-master/LoopMaster/blob/main/docs/hosts.md"
+Issues = "https://github.com/Kairose-master/LoopMaster/issues"
+Changelog = "https://github.com/Kairose-master/LoopMaster/releases"
 
 [tool.setuptools.packages.find]
 where = ["src"]
