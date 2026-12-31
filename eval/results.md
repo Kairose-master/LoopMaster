@@ -4,8 +4,8 @@ Run `python eval/run.py --check` from an installed checkout. A and B use the sam
 
 | Metric | A: none | B: Engram |
 | --- | ---: | ---: |
-| Classification accuracy | 63/63 | 63/63 |
-| Never-loop classified as loop | 0/23 | 0/23 |
-| Missing iteration or budget cap | 0/20 | 0/20 |
-| Repeated correction still needed | 20/20 | 0/20 |
-| Advice with evidence | 63/63 | 63/63 |
+| Classification accuracy | 66/66 | 66/66 |
+| Never-loop classified as loop | 0/24 | 0/24 |
+| Missing iteration, budget, or scope-escape stop | 0/22 | 0/22 |
+| Repeated correction still needed | 22/22 | 0/22 |
+| Advice with evidence | 66/66 | 66/66 |

@@ -11,9 +11,22 @@ def _attrs(items):
     result = {}
     for item in items:
         key, equal, val = item.partition('=')
-        if not equal or key in result or val.lower() not in {'true', 'false', 'yes', 'no'}:
+        lowered = val.lower()
+        if not equal or key in result:
+            raise ValueError('attributes must be unique key=value pairs')
+        if key == 'feasible_with_granted_scope':
+            if lowered in {'true', 'yes'}:
+                result[key] = True
+            elif lowered in {'false', 'no'}:
+                result[key] = False
+            elif lowered == 'unknown':
+                result[key] = 'unknown'
+            else:
+                raise ValueError('feasible_with_granted_scope must be true, false, or unknown')
+        elif lowered not in {'true', 'false', 'yes', 'no'}:
             raise ValueError('attributes must be unique key=true or key=false pairs')
-        result[key] = val.lower() in {'true', 'yes'}
+        else:
+            result[key] = lowered in {'true', 'yes'}
     return result
 
 
@@ -72,6 +85,10 @@ def _show_advice(advice):
         if default := rules[0].get('framework_default'):
             print(f"Framework default: {default['value']} ({default['setting']}, {default['version']})")
         print('Verify separately: ' + advice['verification_plan'][-1])
+        if scope := by_kind.get('scope_escape'):
+            print('Stop on scope escape: ' + scope['action'])
+    if risks := advice.get('prompt_risks'):
+        print('Prompt risk: ' + risks[0])
     print('Gate: ' + advice['human_gates'][0])
     if rec := advice.get('recommendation_id'):
         print('Recommendation ID: ' + rec)

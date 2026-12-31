@@ -21,6 +21,10 @@ For a persistent preference, put `{"memory": "engram"}` in `config.json` in Loop
 
 Set `LOOPMASTER_HOME` to override the directory. Keep it out of repositories and directories shared with other users. Scope is logical separation, not an authorization boundary against other programs or users who can read the same files. Third-party plugins can register with the `loopmaster.memory` entry-point group; review their storage and network behavior before opting in.
 
+## Facts and schema
+
+Engram memory stores two different kinds of change. The knowledge graph holds facts: a recommendation, an outcome, or a correction instance. Those facts can be recorded through the review flow after a human or trusted local operator acts. The ontology is the schema of kinds and relations, such as splitting or merging concepts. Schema changes stay proposals only. `loop_concept_propose` records a split or merge for later human approval and does not apply it. Maintenance, retrieval, and untrusted agent text never rewrite the schema on their own.
+
 ## Record and review
 
 Replace `REC_ID` with the recommendation ID from `advise`. Replace `REVIEW_ID` with the review item ID returned by `review list` (these are different IDs).
