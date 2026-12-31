@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -18,6 +19,32 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run(*args, stdin=None):
     return subprocess.run(CLI + list(args), input=stdin, capture_output=True, text=True, check=True, timeout=25).stdout
+
+
+def botmaking_examples():
+    guide = (ROOT / 'BotMaking.md').read_text(encoding='utf-8')
+    section = re.split(r'^## ', guide, flags=re.MULTILINE)
+    smoke, = (part for part in section if part.startswith('4. Smoke test / '))
+    header, divider, *rows = (line for line in smoke.splitlines() if line.startswith('|'))
+    assert header.startswith('| Sample request / ') and divider == '| --- | --- |'
+    assert rows, 'No smoke-test examples found in BotMaking.md'
+    for row in rows:
+        _, requests, expectation, _ = row.split('|')
+        english, korean = requests.strip().split(' / ')
+        label = re.match(r'`(never_loop|plan_once|loop)`', expectation.strip())
+        assert label and english and korean, row
+        yield english, label[1]
+        yield korean, label[1]
+
+
+@pytest.mark.parametrize('task,expected', list(botmaking_examples()))
+def test_botmaking_smoke_examples(task, expected):
+    with LoopMaster('none') as advisor:
+        advice = advisor.advise(task)
+    assert (advice['classification'], advice['needs_review']) == (expected, False)
+    assert json.loads(run('--memory', 'none', 'advise', task, '--json')) == advice
+    if expected == 'loop':
+        assert advice['stop_rules'] and advice['verification_plan']
 
 
 def test_cli_and_handle(monkeypatch, tmp_path):

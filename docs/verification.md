@@ -16,3 +16,9 @@ The pytest suite includes actual local MCP stdio subprocesses in both memory mod
 The staged changes passed `git diff --cached --check` and `gitleaks git --staged --redact --no-banner --exit-code 12`. Public upstream files were checked against their pinned provenance; staged text was also searched for email addresses, local paths and private names, and the rendered terminal demo was visually checked.
 
 GitHub Actions runs the same tests on macOS and Linux with Python 3.10 and 3.13 on push and pull request. This file records local evidence; see the workflow run for the remote result. Host UI setup was documented, not exercised. No package publication, cron registration, or execution of advised tasks was performed.
+
+## Classifier follow-up
+
+On macOS, Python 3.10.22 and 3.13.18 each passed 124 tests and 2 subtests, plus both generator checks and `python eval/run.py --check`. The synthetic evaluation corpus and its counts are unchanged.
+
+The new regressions cover English and Korean source matching with stop rules, Korean file-renaming variants, external-action and fixed-task precedence, and unclear requests that still need review. Tests read both languages directly from the [BotMaking smoke-test table](../BotMaking.md#4-smoke-test--만든-뒤-확인): all six examples matched the documented classification through the library and CLI, without a review flag.

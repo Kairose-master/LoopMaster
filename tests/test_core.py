@@ -42,6 +42,50 @@ def test_precedence(task, attrs, expected, review):
     assert (result['classification'], result['needs_review']) == (expected, review)
 
 
+@pytest.mark.parametrize('task', [
+    'literature source matching',
+    'match literature citations to their original sources',
+    'match literature to sources',
+    'Verify each citation against the original paper',
+    'Cross-check bibliography entries with their primary sources',
+    'Match primary sources to the claims they support',
+    'Original-source verification',
+    '문헌 출처 확인',
+    '인용한 내용을 원문과 대조해 줘',
+    '인용문이 논문 원문과 일치하는지 검증해 줘',
+    '이 주제 논문 원문을 찾아서 주장마다 근거를 맞춰 줘.',
+])
+def test_source_verification(task):
+    result = core.advise(task)
+    assert (result['classification'], result['needs_review']) == ('loop', False)
+    assert core.task_type(task) == 'research'
+    assert {rule['kind'] for rule in result['stop_rules']} == {
+        'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate'}
+    assert result['verification_plan']
+
+
+@pytest.mark.parametrize('task,expected,review', [
+    ('match literature to sources and email the results to 30 customers', 'never_loop', False),
+    ('Match citations to sources and email findings to the team', 'never_loop', False),
+    ('Match citations to sources and email 30 customers', 'never_loop', False),
+    ('문헌 출처를 확인한 뒤 결과를 고객에게 보내 줘', 'never_loop', False),
+    ('Match citations to sources, then delete the draft', 'never_loop', False),
+    ('Match citations to sources, then rename the files by date', 'plan_once', False),
+    ('폴더의 파일 이름을 날짜_제목 형식으로 바꿔 줘.', 'plan_once', False),
+    ('파일명을 날짜순 번호로 변경해 줘', 'plan_once', False),
+    ('파일 명을 일괄 변경해 줘', 'plan_once', False),
+    ('각 파일의 이름을 제목으로 바꿀 것', 'plan_once', False),
+    ('파일 이름을 표에 적어 줘', 'plan_once', True),
+    ('literature citations', 'plan_once', True),
+    ('match these items', 'plan_once', True),
+    ('논문 목록 좀 어떻게 해 줘', 'plan_once', True),
+])
+def test_source_and_rename_precedence(task, expected, review):
+    result = core.advise(task)
+    assert (result['classification'], result['needs_review']) == (expected, review)
+    assert not result['stop_rules']
+
+
 def test_defaults():
     from datetime import date
     for row in core.defaults():

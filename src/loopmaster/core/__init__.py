@@ -32,21 +32,44 @@ _PREPARATION = re.compile(
     r'|\b(?:draft|plan|instructions)\s+(?:for|to)\s+(?:send(?:ing)?|publish(?:ing)?|delet(?:e|ing))\b'
     r'|(?:게시물|발송용 이메일|결제 요청|출판 원고)\s*(?:초안|작성)')
 _RISK = _pattern(
-    r'send(?:s|ing)?|e-?mail(?:ing)?\s+(?:the|all|our|customers?|clients?|users?)|'
+    r'send(?:s|ing)?|e-?mail(?:ing)?\s+(?:the|all|our|it|them|me|(?:\d+\s+)?(?:customers?|clients?|users?)|'
+    r'(?:results?|findings|summar(?:y|ies))\s+to)|'
     r'deliver\s+(?:an? |the )?(?:e-?mail|message)|message\s+(?:the|all|our|customers?|clients?|users?)|'
     r'notify|broadcast|dispatch|pay(?:ing)?|payment|purchase|buy|checkout|charge|refund|wire|'
     r'publish(?:ing)?|post(?:ing)?|submit(?:ting)?|deploy|delete|delet(?:es|ing|ion)|remove|drop|'
     r'purge|erase|wipe|destroy|shred|discard|trash|overwrite|'
     r'pric(?:e|es|ing)|change\s+permissions?|grant|revoke|make\s+public|upload|push\s+to\s+production',
     r'발송|보내|결제|지불|송금|구매|환불|게시|출판|공개|제출|삭제|제거|폐기|배포|업로드|가격|권한|알림을?\s*(?:전송|보내)|전송')
+
+# A source-matching task needs an action and evidence to check, not just a topic.
+_SCHOLARLY = r'(?:literature|citations?|references?|bibliograph(?:y|ies)|claims?|quotations?)'
+_SOURCE = r'(?:sources?|originals?|papers?|publications?|articles?|evidence)'
+_SOURCE_ACTION = (r'(?:(?:cross[- ]?)?check(?:ing|s)?|match(?:ing|es)?|verif(?:y|ying|ies|ication)|'
+                  r'validat(?:e|ing|ion)|trac(?:e|ing))')
+_SOURCE_RESEARCH_EN = (
+    rf'{_SOURCE_ACTION}\b[^.!?;]{{0,65}}\b{_SCHOLARLY}\b[^.!?;]{{0,65}}\b{_SOURCE}|'
+    rf'{_SOURCE_ACTION}\b[^.!?;]{{0,65}}\b{_SOURCE}\b[^.!?;]{{0,65}}\b{_SCHOLARLY}|'
+    rf'{_SCHOLARLY}\b[^.!?;]{{0,40}}\b{_SOURCE}\b[^.!?;]{{0,24}}\b{_SOURCE_ACTION}|'
+    rf'{_SOURCE_ACTION}\b[^.!?;]{{0,50}}\b(?:original|primary)[- ]{_SOURCE}|'
+    rf'(?:original|primary)[- ]{_SOURCE}\s+{_SOURCE_ACTION}'
+)
+_SOURCE_RESEARCH_KO = (
+    r'(?:출처|원문|원전|1차\s*자료)(?:를|을|와|과|에서|으로|로|에|이|가)?\s*'
+    r'(?:(?:하나씩|직접|다시|일치하는지)\s+)?(?:찾|확인|검증|대조|비교|추적|검토|맞추|맞춰)'
+)
 _FIXED = {
     'form': _pattern(r'fill(?:\s+in|\s+out)?\s+.{0,45}\bform|complete\s+.{0,45}\bform|fixed\s+template', r'양식\s*(?:채우|작성)|서식\s*(?:채우|작성)'),
-    'rename': _pattern(r'renam(?:e|ing)\b.{0,70}|change\s+(?:the\s+)?file\s+names?', r'파일\s*이름\s*(?:바꾸|변경)'),
+    'rename': _pattern(
+        r'renam(?:e|ing)\b.{0,70}|change\s+(?:the\s+)?file\s+names?',
+        r'파일(?:\s*명|(?:들)?(?:의)?\s*이름)(?:을|를|은|는)?\s*'
+        r'(?:[^.!?;,]{1,50}로\s+)?(?:일괄\s*)?(?:바꾸|바꿔|바꿀|변경|수정|고치|고쳐)'),
     'conversion': _pattern(r'convert(?:ing)?|format\s+conversion|reformat', r'변환|형식\s*바꾸'),
     'ordering': _pattern(r'sort\s+.{1,60}|alphabetize', r'정렬'),
 }
 _ITERATIVE = {
-    'research': _pattern(r'research|search|find|investigate|compare\s+(?:primary|official|published)', r'조사|검색|자료(?:를)?\s*(?:찾|수집)|출처(?:를)?\s*(?:찾|대조)'),
+    'research': _pattern(
+        r'research|search|find|investigate|compare\s+(?:primary|official|published)|' + _SOURCE_RESEARCH_EN,
+        r'조사|검색|자료(?:를)?\s*(?:찾|수집)|' + _SOURCE_RESEARCH_KO),
     'constraints': _pattern(r'match\s+.{0,65}\bconstraints|fit\s+.{0,65}\b(?:time|budget|materials)|schedule\s+.{0,65}\bconstraints', r'조건\s*맞추|제약\s*조건|시간과\s*준비물'),
     'coding': _pattern(r'(?:fix|debug|refactor|implement|patch|modify|update|repair|code)\b.{0,100}\b(?:tests?|pytest|suite|checks?)', r'(?:코드|버그|수정).{0,50}(?:테스트|검사)|테스트.{0,50}(?:수정|통과)'),
     'draft': _pattern(r'(?:draft|revise|refine)\b.{0,100}\b(?:checklist|rubric|criteria|constraints)', r'초안.{0,50}(?:기준|체크리스트)'),
