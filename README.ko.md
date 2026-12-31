@@ -4,7 +4,7 @@
 
 **코딩 에이전트가 같은 행동을 반복하며 토큰을 태우기 전에 멈춤 기준을 줍니다.** 무엇을 루프할지, 무엇을 한 번만 계획할지, 무엇을 절대 루프하면 안 되는지와 별도의 검증 계획을 권고합니다.
 
-[English README](README.md) · [루프봇 만들기](BotMaking.md) · [호스트 설정](docs/hosts.md) · [기억과 개인정보](docs/memory.md) · [배포 절차](RELEASING.md)
+[English README](README.md) · [루프봇 만들기](BotMaking.md) · [호스트 설정](docs/hosts.md) · [기억과 개인정보](docs/memory.md) · [변경 기록](CHANGELOG.md) · [배포 절차](RELEASING.md)
 
 위 GIF는 실제 에이전트가 아니라 **시뮬레이션**입니다. 같은 `grep` 호출이 문구만 바뀐 채 반복됩니다. LoopMaster 멈춤 규칙이 없으면 12단계·시뮬레이션 토큰 194에서 상한에 걸립니다. 규칙을 적용하면 진행 없음으로 3단계·시뮬레이션 토큰 49에서 멈춥니다. `python3 docs/demo/stuck_loop.py`로 재현할 수 있습니다. LoopMaster는 권고만 하며 루프를 대신 실행하지 않습니다.
 
@@ -18,7 +18,7 @@ cd LoopMaster
 python3 -m pip install '.[mcp]'
 ```
 
-첫 PyPI 배포 이후에는 `python3 -m pip install 'loopmaster[mcp]'`로 설치할 수 있습니다. 그 전에는 이 저장소에서 설치하세요. [RELEASING.md](RELEASING.md)를 참고하세요. 기본 패키지는 표준 라이브러리만 쓰며, 권고에 네트워크나 모델 키가 필요하지 않습니다.
+PyPI에서는 `python3 -m pip install 'loopmaster[mcp]'`로 설치할 수 있습니다. [CHANGELOG.md](CHANGELOG.md)와 [RELEASING.md](RELEASING.md)를 참고하세요. 기본 패키지는 표준 라이브러리만 쓰며, 권고에 네트워크나 모델 키가 필요하지 않습니다.
 
 설치 후 저장소에서 한 줄로 연결합니다.
 

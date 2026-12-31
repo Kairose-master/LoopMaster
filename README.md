@@ -4,7 +4,7 @@
 
 **Stop coding agents from repeating the same action and burning tokens.** LoopMaster tells you what to loop, what to plan once, and what never to loop, then gives stop rules and a separate verification plan.
 
-[한국어 README](README.ko.md) · [Make a bot](BotMaking.md) · [Host setup](docs/hosts.md) · [Memory and privacy](docs/memory.md) · [Release steps](RELEASING.md)
+[한국어 README](README.ko.md) · [Make a bot](BotMaking.md) · [Host setup](docs/hosts.md) · [Memory and privacy](docs/memory.md) · [Changelog](CHANGELOG.md) · [Release steps](RELEASING.md)
 
 The GIF above is a **simulation**, not a live agent. The same `grep` call repeats with wording-only changes. Without LoopMaster stop rules it hits a hard cap of 12 steps and 194 simulated tokens. With LoopMaster it stops after 3 steps and 49 simulated tokens on no-progress. Reproduce it with `python3 docs/demo/stuck_loop.py`. LoopMaster advises; it does not run the loop.
 
@@ -18,7 +18,7 @@ cd LoopMaster
 python3 -m pip install '.[mcp]'
 ```
 
-After the first PyPI release, the same extras install as `python3 -m pip install 'loopmaster[mcp]'`. Until then, install from this repository. See [RELEASING.md](RELEASING.md). The base package uses only the standard library. Advice needs no network and no model key.
+The same extras install from PyPI as `python3 -m pip install 'loopmaster[mcp]'`. See [CHANGELOG.md](CHANGELOG.md) and [RELEASING.md](RELEASING.md). The base package uses only the standard library. Advice needs no network and no model key.
 
 One-command setup, from the checkout, after install:
 

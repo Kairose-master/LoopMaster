@@ -23,7 +23,7 @@ The release workflow lives at `.github/workflows/release.yml`. It runs only when
 
 ## Release a version
 
-1. Update `version` in `pyproject.toml` and `src/loopmaster/__init__.py` if this is not `0.1.0`.
+1. Update `version` in `pyproject.toml` and `src/loopmaster/__init__.py` to the version you intend to ship.
 2. Run the same checks as CI, plus packaging:
 
 ```sh
@@ -40,8 +40,8 @@ python -m twine check dist/*
 3. Commit the version bump if needed, then tag and push the tag:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 4. On GitHub, draft a release for that tag and **publish** it. Publishing the release starts `release.yml`.

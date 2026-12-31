@@ -5,7 +5,7 @@ from . import core
 from .memory.none import NoneBackend
 from .memory.registry import open_backend, resolve_name
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 
 class LoopMaster:
