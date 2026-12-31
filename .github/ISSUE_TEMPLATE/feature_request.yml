@@ -1,0 +1,11 @@
+name: Idea or improvement
+description: A new loop pattern, stop rule, host guide, or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Idea}
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes: {label: Source or evidence, description: "Paper, docs, source code link, or a reproducible example."}

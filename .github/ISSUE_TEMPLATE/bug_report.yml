@@ -1,0 +1,15 @@
+name: Bug report
+description: Something in LoopMaster is wrong (classification, stop rule, docs, code)
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened?, description: "Include the task you gave and the answer you got."}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What did you expect?}
+    validations: {required: true}
+  - type: input
+    id: host
+    attributes: {label: Agent host and version, placeholder: "e.g. Grok Bot, OpenBot, Claude Code 2.x"}

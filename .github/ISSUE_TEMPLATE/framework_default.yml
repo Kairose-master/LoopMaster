@@ -1,0 +1,20 @@
+name: Framework default correction
+description: An iteration limit or stop behavior of an agent framework is wrong or outdated
+labels: [framework-defaults]
+body:
+  - type: input
+    id: framework
+    attributes: {label: Framework and version, placeholder: "e.g. langgraph 1.2.0"}
+    validations: {required: true}
+  - type: input
+    id: value
+    attributes: {label: Correct value / behavior}
+    validations: {required: true}
+  - type: input
+    id: link
+    attributes: {label: Link to the source line}
+    validations: {required: true}
+  - type: input
+    id: date
+    attributes: {label: Date you checked (YYYY-MM-DD)}
+    validations: {required: true}
