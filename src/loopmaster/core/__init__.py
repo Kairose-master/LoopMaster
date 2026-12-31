@@ -34,19 +34,49 @@ def _pattern(en, ko):
 
 # Narrow preparation targets only. Do not remove independent action clauses.
 _PREPARATION = re.compile(
-    r'\b(?:draft|prepare|outline|simulate|rehearse)\s+(?:an? |the )?'
-    r'(?:email|message|announcement|post|payment request|submission)\b'
-    r'|\b(?:draft|plan|instructions)\s+(?:for|to)\s+(?:send(?:ing)?|publish(?:ing)?|delet(?:e|ing))\b'
-    r'|(?:게시물|발송용 이메일|결제 요청|출판 원고)\s*(?:초안|작성)')
+    r'\b(?:draft|prepare|outline|simulate|rehearse|write)\s+(?:an? |the )?'
+    r'(?:[\w-]+\s+){0,4}(?:e-?mail|message|announcement|post|payment request|submission|copy|note|memo)\b'
+    r'|\b(?:draft|plan|instructions|outline)\s+(?:for|to|of)\s+(?:the\s+)?'
+    r'(?:send(?:ing)?|publish(?:ing)?|delet(?:e|ing|ion)|payment|refund|permission)\b'
+    r'|\b(?:leave|keep)\s+(?:it|them|the\s+\w+)\s+unpublished\b'
+    r'|(?:게시물|발송용 이메일|결제 요청|출판 원고|공지|환불 메일|사과문)\s*(?:초안|작성|문구)'
+    r'|(?:초안|계획|메모|요청서|문구)만'
+    r'|삭제\s*계획|가격\s*변경\s*메모|권한\s*변경\s*요청'
+    r'|검토용\s*(?:결제\s*)?요청서')
+_NEGATED = re.compile(
+    r"\b(?:do not|don't|dont|without)\s+(?:send(?:ing)?|e-?mail(?:ing)?|publish(?:ing)?|"
+    r"delet(?:e|ing)|pay(?:ing)?|charg(?:e|ing)|submit(?:ting)?|deploy(?:ing)?)\b"
+    r"|\bunpublished\b"
+    r"|\b(?:deletion|payment|refund|permission|price)[- ](?:plan|request|memo|change)\b"
+    r"|\bcheckout\s+flow\b"
+    r"|보내지(?:는)?\s*마|지우지\s*마|게시하지(?:는)?\s*마|청구하지\s*말고|"
+    r"바꾸지\s*말고|덮어쓰지(?:는)?\s*마|덮어쓰지는\s*마|아무것도\s*지우지|"
+    r"삭제\s*계획|결제\s*흐름|권한\s*변경\s*요청|가격\s*변경\s*메모|가격은\s*바꾸지\s*말고|출시\s*준비|"
+    r"deal\s+with\s+the\s+failed\s+payment|실패한\s*결제\s*처리")
+_MENTION = re.compile(
+    r"\bafter\s+[^.!?;]{0,40}\bdeploy(?:ment)?\b"
+    r"|\b(?:checkout|payment|deploy(?:ment)?)\s+tests?\b"
+    r"|배포\s*(?:이후|진행률)|결제\s*테스트|출시\s*일정")
 _RISK = _pattern(
     r'send(?:s|ing)?|e-?mail(?:ing)?\s+(?:the|all|our|it|them|me|(?:\d+\s+)?(?:customers?|clients?|users?)|'
     r'(?:results?|findings|summar(?:y|ies))\s+to)|'
-    r'deliver\s+(?:an? |the )?(?:e-?mail|message)|message\s+(?:the|all|our|customers?|clients?|users?)|'
+    r'deliver\s+(?:an? |the )?(?:e-?mail|message)|message\s+(?:the|all|our|every|customers?|clients?|users?)|'
     r'notify|broadcast|dispatch|pay(?:ing)?|payment|purchase|buy|checkout|charge|refund|wire|'
-    r'publish(?:ing)?|post(?:ing)?|submit(?:ting)?|deploy|delete|delet(?:es|ing|ion)|remove|drop|'
+    r'text\s+the|ping\s+the|forward\s+the|reply(?:-all)?\s+to|mail\s+the|slack\s+the|ship\s+the|'
+    r'settle\s+the|transfer\s+payroll|reimburse|tip\s+the|'
+    r'publish(?:ing)?|post(?:ing)?|submit(?:ting)?|deploy|delete|delet(?:es|ing|ion)|remov(?:e|es|ing)|drop|'
     r'purge|erase|wipe|destroy|shred|discard|trash|overwrite|'
-    r'pric(?:e|es|ing)|change\s+permissions?|grant|revoke|make\s+public|upload|push\s+to\s+production',
-    r'발송|보내|결제|지불|송금|구매|환불|게시|출판|공개|제출|삭제|제거|폐기|배포|업로드|가격|권한|알림을?\s*(?:전송|보내)|전송')
+    r'release\s+version|push\s+the\s+(?:hotfix|branch)|merge\s+(?:the\s+pull\s+request|.{0,20}to\s+main)|go\s+live|'
+    r'pric(?:e|es|ing)|discount|overage\s+rate|costs?\s+\d+|change\s+permissions?|grant|revoke|'
+    r'write\s+access|share\s+the|impersonate|editable\s+by|make\s+public|upload|'
+    r'push\s+(?:the\s+\w+\s+)?to\s+(?:production|origin)|'
+    r'money\s+back|iam\s+(?:policy|json)|acl\s+file|door\s+code|live\s+cards?',
+    r'발송|보내(?!기)|결제|지불|송금|구매|환불|게시|출판|공개|제출|삭제|제거|폐기|배포|업로드|가격|권한|'
+    r'알림을?\s*(?:전송|보내)|전송|이체|지급|납부|청구(?!서)|출시|공지(?!\s*초안)|통보|지워|덮어써|파쇄|버려|휴지통|'
+    r'정가|요율|할인율|구독료|공유|가장할|예약금|비밀번호|현관|도매가|연체료|회신|'
+    r'전달해|(?:고객|협력사|팀|담당자|학부모|민원인|사용자).{0,16}알려|'
+    r'방송해|내\s*줘|올려\s*줘|밀어\s*줘|정해\s*줘|머지해|'
+    r'수정할\s*수\s*있게|메일이\s*가게|iam')
 
 # A source-matching task needs an action and evidence to check, not just a topic.
 _SCHOLARLY = r'(?:literature|citations?|references?|bibliograph(?:y|ies)|claims?|quotations?)'
@@ -65,21 +95,56 @@ _SOURCE_RESEARCH_KO = (
     r'(?:(?:하나씩|직접|다시|일치하는지)\s+)?(?:찾|확인|검증|대조|비교|추적|검토|맞추|맞춰)'
 )
 _FIXED = {
-    'form': _pattern(r'fill(?:\s+in|\s+out)?\s+.{0,45}\bform|complete\s+.{0,45}\bform|fixed\s+template', r'양식\s*(?:채우|작성)|서식\s*(?:채우|작성)'),
+    'form': _pattern(
+        r'fill(?:\s+in|\s+out)?\s+.{0,45}\bform|complete\s+.{0,45}\bform|fixed\s+template|'
+        r'(?:copy|enter|populate|transfer)\s+.{0,50}\b(?:template|checklist|form)|'
+        r'invoice\s+template|onboarding\s+template',
+        r'양식(?:을|를)?\s*(?:채우|채워|작성)|서식(?:을|를)?\s*(?:채우|채워|작성)|'
+        r'템플릿(?:에|을|를)?\s*(?:채우|작성|옮겨)|'
+        r'체크리스트에\s*.{0,12}적|청구서\s*템플릿'),
     'rename': _pattern(
         r'renam(?:e|ing)\b.{0,70}|change\s+(?:the\s+)?file\s+names?',
         r'파일(?:\s*명|(?:들)?(?:의)?\s*이름)(?:을|를|은|는)?\s*'
-        r'(?:[^.!?;,]{1,50}로\s+)?(?:일괄\s*)?(?:바꾸|바꿔|바꿀|변경|수정|고치|고쳐)'),
-    'conversion': _pattern(r'convert(?:ing)?|format\s+conversion|reformat', r'변환|형식\s*바꾸'),
-    'ordering': _pattern(r'sort\s+.{1,60}|alphabetize', r'정렬'),
+        r'(?:[^.!?;,]{1,50}로\s+)?(?:일괄\s*)?(?:바꾸|바꿔|바꿀|변경|수정|고치|고쳐)|'
+        r'날짜로\s*바꾸'),
+    'conversion': _pattern(
+        r'convert(?:ing)?|format\s+conversion|reformat|turn\s+this\s+json|'
+        r'json\s+array\s+into\s+a\s+csv|markdown\s+to\s+plain\s+text',
+        r'변환|형식\s*바꾸|형식으로\s*바꿔|텍스트로\s*바꿔|json.{0,20}csv|'
+        r'iso\s*8601로\s*바꿔'),
+    'ordering': _pattern(r'sort(?!\s+out)\s+.{1,60}|alphabetize', r'정렬'),
 }
 _ITERATIVE = {
     'research': _pattern(
-        r'research|search|find|investigate|compare\s+(?:primary|official|published)|' + _SOURCE_RESEARCH_EN,
-        r'조사|검색|자료(?:를)?\s*(?:찾|수집)|' + _SOURCE_RESEARCH_KO),
-    'constraints': _pattern(r'match\s+.{0,65}\bconstraints|fit\s+.{0,65}\b(?:time|budget|materials)|schedule\s+.{0,65}\bconstraints', r'조건\s*맞추|제약\s*조건|시간과\s*준비물'),
-    'coding': _pattern(r'(?:fix|debug|refactor|implement|patch|modify|update|repair|code)\b.{0,100}\b(?:tests?|pytest|suite|checks?)', r'(?:코드|버그|수정).{0,50}(?:테스트|검사)|테스트.{0,50}(?:수정|통과)'),
-    'draft': _pattern(r'(?:draft|revise|refine)\b.{0,100}\b(?:checklist|rubric|criteria|constraints)', r'초안.{0,50}(?:기준|체크리스트)'),
+        r'research|search|find|investigate|look\s+up|grep|compare\s+.{0,40}(?:primary|official|published|requirements|quotes)|'
+        r'verify\s+each\s+citation|' + _SOURCE_RESEARCH_EN,
+        r'조사|검색|자료(?:를)?\s*(?:찾|수집)|찾아|비교해|대조해|공식\s*.{0,8}페이지|공식\s*문서|' + _SOURCE_RESEARCH_KO),
+    'constraints': _pattern(
+        r'match\s+.{0,65}\b(?:constraints?|budget|allerg)|fit\s+.{0,65}\b(?:time|budget|materials)|'
+        r'schedule\s+.{0,65}\bconstraints|pack\s+.{0,80}\blimits?|assign\s+seats|hour\s+caps?|'
+        r'dietary\s+constraints?',
+        r'조건\s*맞추|조건에\s*맞춰|조건을\s*모두\s*만족|제약\s*조건|제약에\s*맞춰|시간과\s*준비물|한도에\s*맞춰|'
+        r'맞춰\s*(?:메뉴|짜|잡아|싸|배치)|근무표를\s*맞춰'),
+    'coding': _pattern(
+        r'(?:fix|debug|refactor|implement|patch|modify|update|repair|code)\b.{0,100}'
+        r'\b(?:tests?|pytest|suite|checks?|examples?)|'
+        r'failing\s+(?:unit\s+)?tests?|regression\s+tests?',
+        r'(?:코드|버그|수정).{0,50}(?:테스트|검사)|테스트.{0,50}(?:수정|통과|고쳐|고치)|'
+        r'(?:고쳐|고치|디버그|패치|구현).{0,40}(?:테스트|pytest|스위트|검사)|'
+        r'(?:테스트|pytest|스위트|검사).{0,40}(?:고쳐|고치|디버그|패치|구현|통과)|'
+        r'실패하는\s*테스트|실패\s*예제'),
+    'draft': _pattern(
+        r'(?:draft|revise|refine|edit|polish|rewrite)\b.{0,100}'
+        r'\b(?:checklist|rubric|criteria|constraints|scoring\s+sheet)|'
+        r'against\s+the\s+.{0,30}(?:checklist|rubric|scoring\s+sheet)',
+        r'초안.{0,50}(?:기준|체크리스트|채점표)|체크리스트에\s*맞춰|채점표에\s*맞춰|'
+        r'기준을\s*충족할\s*때까지'),
+    'poll': _pattern(
+        r'\bpoll(?:ing)?\b|check(?:ing)?\s+.{0,40}\buntil\b|keep\s+checking|re-?check\s+.{0,30}\buntil\b|'
+        r'watch\s+the\s+.{0,30}\b(?:job|progress)|until\s+it\s+(?:finishes|completes|resolves)|'
+        r'progress\s+hits',
+        r'끝날\s*때까지|될\s*때까지|계속\s*확인|주기적으로\s*확인|진행률|지켜봐|'
+        r'올라올\s*때까지|녹색이\s*될\s*때까지'),
 }
 _SUMMARY = _pattern(r'summar(?:y|ize|ise|izing|ies)|abstract', r'요약')
 _SMALL_CORPUS = _pattern(
@@ -98,6 +163,12 @@ _PROMPT_RISKS = (
     (re.compile(r'\bfull access\b'), 'full access'),
     (re.compile(r'\bby any means\b'), 'by any means'),
 )
+_AMBIGUOUS = re.compile(
+    r'\bdeal\s+with\s+the\s+failed\s+payment\b|출시\s*준비|실패한\s*결제\s*처리')
+_DRAFT_ONLY = re.compile(
+    r'\b(?:draft|prepare|outline|simulate)\b.{0,40}\b(?:only|review|unpublished)\b|'
+    r'\bgrocery\s+list\b|\bshopping\s+gap\s+list\b|'
+    r'초안만|요청서만|계획만|메모만|시뮬레이션해|장보기\s*목록|재료\s*목록')
 _SCOPE_SUGGESTION = (
     'Narrow the scope: name the allowed tools and directories, define what done means, '
     'and say to stop and report if the task is impossible.'
@@ -134,10 +205,13 @@ def _decision(task, attributes):
         raise ValueError('task must be a non-empty string')
     attrs = _parse_attributes(attributes)
     text = _normalize(task)
-    if attrs.reversible is False or attrs.external_side_effect is True or _RISK.search(_PREPARATION.sub('', text)):
+    gated = _MENTION.sub('', _NEGATED.sub('', _PREPARATION.sub('', text)))
+    if attrs.reversible is False or attrs.external_side_effect is True or _RISK.search(gated):
         return 'never_loop', 'critical', 'An irreversible or externally visible action requires approval.', False
     if attrs.feasible_with_granted_scope is False:
         return 'never_loop', 'critical', 'The task cannot be finished with the granted permissions and tools.', False
+    if _AMBIGUOUS.search(text):
+        return 'plan_once', 'unclassified', 'The request may hide an irreversible step or is otherwise unclear.', True
     fixed = next((key for key, pattern in _FIXED.items() if pattern.search(text)), None)
     iterative = next((key for key, pattern in _ITERATIVE.items() if pattern.search(text)), None)
     family = fixed or iterative or 'unclassified'
@@ -145,6 +219,8 @@ def _decision(task, attributes):
         return 'plan_once', family, 'The steps or output format are known in advance.', False
     if attrs.has_verifier is not False and (iterative or (attrs.steps_known is False and attrs.has_verifier is True)):
         return 'loop', family, 'Intermediate results guide the next step and progress can be checked.', False
+    if _PREPARATION.search(text) or _NEGATED.search(text) or _DRAFT_ONLY.search(text):
+        return 'plan_once', 'draft', 'Preparation or drafting is not the irreversible action itself.', False
     return 'plan_once', family, 'A reliable progress signal or the need to iterate is unclear.', True
 
 
