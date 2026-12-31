@@ -72,7 +72,11 @@ Judge a loop by two things: **how much time you actually spent** instructing, ch
 | `plan_once` | Fixed steps and a result you can check in one pass. Unclear tasks also land here, marked for review. |
 | `loop` | Each attempt informs the next and you can measure progress. Set iteration and budget caps, stop on no progress or repeated errors, and verify the result separately. |
 
-Loop tasks get iteration and budget caps, no-progress detection, a repeated-error cutoff, a human gate, and a verification plan that is independent of the stop signal.
+Loop tasks get iteration and budget caps, no-progress detection, a repeated-error cutoff, a human gate, a scope-escape stop, and a verification plan that is independent of the stop signal.
+
+## What's new
+
+Advice can take `feasible_with_granted_scope` (`true`, `false`, or `unknown`). A task that cannot be finished with the granted tools is `never_loop` and is handed back to a human. Broad-permission wording is reported in optional `prompt_risks` without changing a clear classification. Search loops prefer direct corpus interaction on small or local corpora, and research verification asks for claim-to-span links. These notes cite sources checked on 2026-12-31; unchecked figures stay marked unverified.
 
 ## Make a bot without installing anything
 

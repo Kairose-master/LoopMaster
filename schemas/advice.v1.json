@@ -15,14 +15,18 @@
     "human_gates": {"$ref": "#/$defs/nonemptyList"},
     "needs_review": {"type": "boolean"},
     "stop_rules": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {
-      "kind": {"enum": ["max_iterations", "budget", "no_progress", "goal_signal", "repeated_error", "human_gate"]},
+      "kind": {"enum": ["max_iterations", "budget", "no_progress", "goal_signal", "repeated_error", "human_gate", "scope_escape"]},
       "limit": {"type": "integer", "minimum": 1}
     }}},
     "verification_plan": {"$ref": "#/$defs/nonemptyList"},
     "recommendation_id": {"type": "string"},
-    "warnings": {"$ref": "#/$defs/nonemptyList"}
+    "warnings": {"$ref": "#/$defs/nonemptyList"},
+    "prompt_risks": {"$ref": "#/$defs/nonemptyList"}
   },
   "if": {"properties": {"classification": {"const": "loop"}}},
-  "then": {"properties": {"stop_rules": {"minItems": 6, "contains": {"required": ["kind", "limit"], "properties": {"kind": {"const": "max_iterations"}}}}}},
+  "then": {"properties": {"stop_rules": {"minItems": 7, "allOf": [
+    {"contains": {"required": ["kind", "limit"], "properties": {"kind": {"const": "max_iterations"}}}},
+    {"contains": {"required": ["kind"], "properties": {"kind": {"const": "scope_escape"}}}}
+  ]}}},
   "else": {"properties": {"stop_rules": {"maxItems": 0}}}
 }

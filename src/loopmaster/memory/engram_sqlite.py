@@ -17,7 +17,7 @@ TENANT = 'local'
 CLASSES = {'loop': 'Loop', 'plan_once': 'PlanOnce', 'never_loop': 'NeverLoop'}
 SAFE = {'loop', 'plan_once'}
 CONCEPTS = (*CLASSES.values(), 'MaxIterations', 'Budget', 'NoProgress', 'GoalSignal',
-            'RepeatedError', 'HumanGate', 'ReAct', 'Reflexion', 'SelfRefine',
+            'RepeatedError', 'HumanGate', 'ScopeEscape', 'ReAct', 'Reflexion', 'SelfRefine',
             'PlanAndExecute', 'EvaluatorOptimizer', 'RalphLoop', 'Reversible',
             'ExternalSideEffect', 'Irreversible')
 VERDICTS = {'confirm', 'contradict', 'refine', 'retire', 'reactivate'}

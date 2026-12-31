@@ -10,7 +10,7 @@ def build_server(advisor):
     server = FastMCP('LoopMaster', instructions='Advisory only; preserve human approval gates.')
 
     @server.tool()
-    def loop_advise(task: str, attributes: dict[str, bool] | None = None,
+    def loop_advise(task: str, attributes: dict[str, bool | str] | None = None,
                     framework: str | None = None, version: str | None = None) -> dict[str, Any]:
         """Recommend a classification, bounded stop rules, and separate verification."""
         return advisor.advise(task, attributes, framework, version)

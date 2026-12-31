@@ -156,6 +156,17 @@ def test_duplicate_votes_stale_gate_and_dry_run(backend):
     assert backend.consolidate()['promoted'] == []
 
 
+def test_schema_proposals_never_auto_apply(backend):
+    before = backend.status()['scheme_version']
+    proposal = backend.propose('split', ['Loop', 'SearchLoop', 'TestLoop'], 'schema stays a proposal')
+    assert proposal['status'] == 'proposed'
+    assert backend.status()['scheme_version'] == before
+    backend.consolidate()
+    assert backend.status()['scheme_version'] == before
+    assert backend.review(proposal['id'], 'approve')['status'] == 'approved'
+    assert backend.status()['scheme_version'] != before
+
+
 def test_proposal_and_cold_migration(backend):
     initial = backend.record_event('sample', {}, concept='ReAct')
     old = backend.record_event('sample', {}, concept='Loop')

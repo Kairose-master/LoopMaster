@@ -42,6 +42,7 @@ loop:NoProgress a eng:Concept ; skos:prefLabel "No progress"@en ; skos:inScheme 
 loop:GoalSignal a eng:Concept ; skos:prefLabel "Goal signal"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
 loop:RepeatedError a eng:Concept ; skos:prefLabel "Repeated error"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
 loop:HumanGate a eng:Concept ; skos:prefLabel "Human gate"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
+loop:ScopeEscape a eng:Concept ; skos:prefLabel "Scope escape"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
 loop:ReAct a eng:Concept ; skos:prefLabel "ReAct"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
 loop:Reflexion a eng:Concept ; skos:prefLabel "Reflexion"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .
 loop:SelfRefine a eng:Concept ; skos:prefLabel "Self-refine"@en ; skos:inScheme <https://kairose-master.github.io/LoopMaster/ns#scheme/v1> .

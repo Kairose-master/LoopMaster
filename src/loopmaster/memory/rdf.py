@@ -7,7 +7,8 @@ LOOP = 'https://kairose-master.github.io/LoopMaster/ns#'
 BASE = 'https://kairose-master.github.io/LoopMaster/data/'
 CLASSIFICATIONS = {'loop': 'Loop', 'plan_once': 'PlanOnce', 'never_loop': 'NeverLoop'}
 RULE_KINDS = {'maxiterations': 'MaxIterations', 'budget': 'Budget', 'noprogress': 'NoProgress',
-              'goalsignal': 'GoalSignal', 'repeatederror': 'RepeatedError', 'humangate': 'HumanGate'}
+              'goalsignal': 'GoalSignal', 'repeatederror': 'RepeatedError', 'humangate': 'HumanGate',
+              'scopeescape': 'ScopeEscape'}
 
 
 def export(con, path, *, scope_key='default'):

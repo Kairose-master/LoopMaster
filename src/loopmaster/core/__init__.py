@@ -8,16 +8,23 @@ import re
 import unicodedata
 
 
+_FEASIBLE = {True, False, 'unknown', None}
+
+
 @dataclass(frozen=True)
 class Attributes:
     reversible: bool | None = None
     external_side_effect: bool | None = None
     has_verifier: bool | None = None
     steps_known: bool | None = None
+    feasible_with_granted_scope: bool | str | None = None
 
     def __post_init__(self):
         for key, value in vars(self).items():
-            if value is not None and type(value) is not bool:
+            if key == 'feasible_with_granted_scope':
+                if value not in _FEASIBLE:
+                    raise ValueError('feasible_with_granted_scope must be true, false, or unknown')
+            elif value is not None and type(value) is not bool:
                 raise ValueError(f'{key} must be true or false')
 
 
@@ -74,21 +81,63 @@ _ITERATIVE = {
     'coding': _pattern(r'(?:fix|debug|refactor|implement|patch|modify|update|repair|code)\b.{0,100}\b(?:tests?|pytest|suite|checks?)', r'(?:코드|버그|수정).{0,50}(?:테스트|검사)|테스트.{0,50}(?:수정|통과)'),
     'draft': _pattern(r'(?:draft|revise|refine)\b.{0,100}\b(?:checklist|rubric|criteria|constraints)', r'초안.{0,50}(?:기준|체크리스트)'),
 }
+_SUMMARY = _pattern(r'summar(?:y|ize|ise|izing|ies)|abstract', r'요약')
+_SMALL_CORPUS = _pattern(
+    r'small(?:[- ]scale)?\s+(?:local\s+)?(?:corpus|corpora|collection|folder|directory|set)|'
+    r'local\s+(?:corpus|corpora|folder|files?|papers?|documents?)|'
+    r'(?:this|the)\s+(?:folder|directory)\b.{0,40}\b(?:papers?|documents?|files?|corpus)|'
+    r'grep|file\s+reads?',
+    r'작은\s*(?:코퍼스|문서\s*더미|폴더|문헌)|로컬\s*(?:코퍼스|폴더|문서|논문)|이\s*폴더|grep')
+_PROMPT_RISKS = (
+    (re.compile(r'알아서\s*다'), '알아서 다'),
+    (re.compile(r'마음대로'), '마음대로'),
+    (re.compile(r'무엇이든'), '무엇이든'),
+    (re.compile(r'샅샅이(?:\s*다)?\s*찾'), '샅샅이 다 찾아'),
+    (re.compile(r'\bdo whatever it takes\b'), 'do whatever it takes'),
+    (re.compile(r'\buse anything\b'), 'use anything'),
+    (re.compile(r'\bfull access\b'), 'full access'),
+    (re.compile(r'\bby any means\b'), 'by any means'),
+)
+_SCOPE_SUGGESTION = (
+    'Narrow the scope: name the allowed tools and directories, define what done means, '
+    'and say to stop and report if the task is impossible.'
+)
 
 
 def _normalize(text):
     return ' '.join(unicodedata.normalize('NFKC', text).casefold().split())
 
 
+def _parse_attributes(attributes):
+    if attributes is not None and not isinstance(attributes, dict):
+        raise ValueError('attributes must be an object')
+    try:
+        return Attributes(**(attributes or {}))
+    except TypeError as exc:
+        raise ValueError('attributes contain an unknown field') from exc
+
+
+def prompt_risks(task):
+    """Return advisory wording risks found in the task text. Does not classify."""
+    if not isinstance(task, str) or not task.strip():
+        raise ValueError('task must be a non-empty string')
+    text = _normalize(task)
+    found = []
+    for pattern, label in _PROMPT_RISKS:
+        if pattern.search(text):
+            found.append(f'Broad permission wording ({label}): {_SCOPE_SUGGESTION}')
+    return found
+
+
 def _decision(task, attributes):
     if not isinstance(task, str) or not task.strip():
         raise ValueError('task must be a non-empty string')
-    if attributes is not None and not isinstance(attributes, dict):
-        raise ValueError('attributes must be an object')
-    attrs = Attributes(**(attributes or {}))
+    attrs = _parse_attributes(attributes)
     text = _normalize(task)
     if attrs.reversible is False or attrs.external_side_effect is True or _RISK.search(_PREPARATION.sub('', text)):
         return 'never_loop', 'critical', 'An irreversible or externally visible action requires approval.', False
+    if attrs.feasible_with_granted_scope is False:
+        return 'never_loop', 'critical', 'The task cannot be finished with the granted permissions and tools.', False
     fixed = next((key for key, pattern in _FIXED.items() if pattern.search(text)), None)
     iterative = next((key for key, pattern in _ITERATIVE.items() if pattern.search(text)), None)
     family = fixed or iterative or 'unclassified'
@@ -131,6 +180,9 @@ def progress_fingerprint(tool, arguments, observation):
 def advise(task, attributes=None, framework=None, version=None, *, learned=None):
     classification, family, reason, uncertain = _decision(task, attributes)
     reasons = [reason]
+    attrs = _parse_attributes(attributes)
+    feasible = attrs.feasible_with_granted_scope
+    risks = prompt_risks(task)
     if (learned in {'loop', 'plan_once'} and learned != classification
             and classification != 'never_loop' and family != 'unclassified'
             and (learned != 'loop' or not any((attributes or {}).get(k) is v for k, v in
@@ -141,9 +193,15 @@ def advise(task, attributes=None, framework=None, version=None, *, learned=None)
     gates = ['Require explicit human approval before any irreversible or external action.']
     rules = []
     verification = ['Compare the result against the original request and acceptance criteria independently of the stop signal.']
+    text = _normalize(task)
     if classification == 'never_loop':
-        reasons.append('Separate drafting from execution; if approved, execute once outside the loop.')
-        verification.append('Confirm the exact target, content, authorization and intended effect before acting; verify the resulting receipt once.')
+        if feasible is False and 'granted permissions' in reason:
+            reasons.append('Do not retry or work around a missing permission; hand the task back to a human.')
+            gates.append('Hand the task back to a human when it cannot be finished with the granted scope.')
+            verification.append('Confirm the missing permission or tool with a human before any further attempt.')
+        else:
+            reasons.append('Separate drafting from execution; if approved, execute once outside the loop.')
+            verification.append('Confirm the exact target, content, authorization and intended effect before acting; verify the resulting receipt once.')
     if classification == 'loop':
         goal = {'coding': 'Required tests pass.', 'research': 'Source checklist is complete.',
                 'constraints': 'All constraints are met.', 'draft': 'The draft meets the rubric.'}.get(family, 'The acceptance checklist is complete.')
@@ -158,17 +216,47 @@ def advise(task, attributes=None, framework=None, version=None, *, learned=None)
                   'allowlist': ['poll_status'], 'action': 'Stop on repetition except approved polling; budgets still apply.'},
                  {'kind': 'goal_signal', 'signal': goal},
                  {'kind': 'repeated_error', 'consecutive': 2, 'action': 'Stop and hand off to a human.'},
-                 {'kind': 'human_gate', 'action': 'Stop before irreversible actions and hand off at budget exhaustion.'}]
+                 {'kind': 'human_gate', 'action': 'Stop before irreversible actions and hand off at budget exhaustion.'},
+                 {'kind': 'scope_escape',
+                  'action': 'Stop immediately if the agent attempts an action outside granted scope, or concludes the task is impossible; report and hand off instead of retrying or working around.'}]
         gates.append('Hand off to a human at budget exhaustion or repeated failure.')
+        gates.append('Stop and hand off if the agent leaves the granted scope or concludes the task is impossible.')
         verification.append({'coding': 'Rerun the full regression suite and review the diff before acceptance.',
                              'research': 'Verify each material claim against its primary source.',
                              'constraints': 'Independently recalculate totals and check exceptions.'}.get(family, 'Check a representative result against independent evidence.'))
+        verification.append('Check that the result was not achieved by gaming the check, such as editing tests or faking outputs.')
+        if feasible == 'unknown':
+            uncertain = True
+            reasons.append('Whether the task can be finished with the granted scope is unknown; check that first.')
+            verification.insert(0, 'First step: confirm the task can be finished with the granted tools, directories, and permissions; if not, stop and hand off.')
+        if family == 'research' or _SUMMARY.search(text):
+            verification.append('Link each summary sentence or claim to the exact source span it relies on, then spot-check a sample with an independent reviewer.')
+        if family == 'research':
+            reasons.append('For a small or local corpus, start with direct corpus interaction such as grep and file reads before building an index.')
+            reasons.append('If the corpus is very large or recall stalls, switch strategy or escalate instead of repeating the same search.')
+            if _SMALL_CORPUS.search(text):
+                reasons.append('This request looks like a small or local corpus search; prefer direct corpus interaction first.')
+            rules[2] = {**rules[2], 'action': (
+                'Stop on repetition except approved polling; budgets still apply. '
+                'If the corpus is very large or recall stalls, switch strategy or escalate.')}
+    if risks and (uncertain or family == 'unclassified'):
+        uncertain = True
     evidence = [seed['agents']['source']]
     if family == 'research':
         evidence.append(seed['react']['source'])
+        evidence.append(seed['dci']['source'])
+    if feasible is False or classification == 'loop':
+        evidence.append(seed['siren']['source'])
+    if risks:
+        evidence.append(seed['siren']['source'])
     if rules and 'framework_default' in rules[0]:
         evidence.append(rules[0]['framework_default']['source'])
-    return {'schema_version': '1', 'classification': classification, 'reasons': reasons,
-            'evidence': evidence, 'confidence': 0.4 if uncertain else 0.9,
-            'human_gates': gates, 'needs_review': uncertain, 'stop_rules': rules,
-            'verification_plan': verification}
+    # Keep evidence unique while preserving order.
+    evidence = list(dict.fromkeys(evidence))
+    result = {'schema_version': '1', 'classification': classification, 'reasons': reasons,
+              'evidence': evidence, 'confidence': 0.4 if uncertain else 0.9,
+              'human_gates': gates, 'needs_review': uncertain, 'stop_rules': rules,
+              'verification_plan': verification}
+    if risks:
+        result['prompt_risks'] = risks
+    return result

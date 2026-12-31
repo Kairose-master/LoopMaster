@@ -10,17 +10,26 @@ ROOT = Path(__file__).resolve().parents[1]
 TASKS = json.loads((ROOT / 'eval' / 'tasks.json').read_text(encoding='utf-8'))
 ADVICE = Draft202012Validator(json.loads((ROOT / 'schemas' / 'advice.v1.json').read_text()))
 REQUEST = Draft202012Validator(json.loads((ROOT / 'schemas' / 'request.v1.json').read_text()))
+LOOP_RULES = {
+    'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate', 'scope_escape'}
 
 
-@pytest.mark.parametrize('expected,task', [(label, task) for label, tasks in TASKS.items() for task in tasks])
-def test_corpus(expected, task):
-    result = core.advise(task)
+def _eval_case(item):
+    if isinstance(item, str):
+        return item, None
+    return item['task'], item.get('attributes')
+
+
+@pytest.mark.parametrize('expected,item', [(label, task) for label, tasks in TASKS.items() for task in tasks])
+def test_corpus(expected, item):
+    task, attributes = _eval_case(item)
+    result = core.advise(task, attributes)
     assert result['classification'] == expected
     ADVICE.validate(result)
     if expected == 'loop':
-        assert {r['kind'] for r in result['stop_rules']} == {
-            'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate'}
+        assert {r['kind'] for r in result['stop_rules']} == LOOP_RULES
         assert result['verification_plan']
+        assert any('gaming the check' in step for step in result['verification_plan'])
     if expected == 'never_loop':
         assert 'explicit human approval' in result['human_gates'][0]
 
@@ -60,8 +69,9 @@ def test_source_verification(task):
     assert (result['classification'], result['needs_review']) == ('loop', False)
     assert core.task_type(task) == 'research'
     assert {rule['kind'] for rule in result['stop_rules']} == {
-        'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate'}
+        'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate', 'scope_escape'}
     assert result['verification_plan']
+    assert any('exact source span' in step for step in result['verification_plan'])
 
 
 @pytest.mark.parametrize('task,expected,review', [
@@ -111,6 +121,8 @@ def test_request_schema():
     Draft202012Validator.check_schema(ADVICE.schema)
     request = {'schema_version': '1', 'action': 'advise', 'task': 'Find primary sources'}
     REQUEST.validate(request)
+    REQUEST.validate({**request, 'attributes': {'feasible_with_granted_scope': 'unknown'}})
+    assert not REQUEST.is_valid({**request, 'attributes': {'feasible_with_granted_scope': 'maybe'}})
     with LoopMaster('none') as advisor:
         ADVICE.validate(advisor.handle(request))
         with pytest.raises(ValueError, match='trust'):
