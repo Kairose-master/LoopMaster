@@ -1,9 +1,3 @@
-+++
-version = "2.1"
-aliases = ["/version/2/1"]
-reportingPlaceholder = "the maintainers via GitHub private vulnerability reporting on this repository (Security → Report a vulnerability)"
-+++
-
 # Contributor Covenant Code of Conduct
 
 ## Our Pledge
