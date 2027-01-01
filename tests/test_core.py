@@ -7,31 +7,49 @@ from jsonschema import Draft202012Validator
 from loopmaster import LoopMaster, core
 
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = json.loads((ROOT / 'eval' / 'tasks.json').read_text(encoding='utf-8'))
+CORPUS = json.loads((ROOT / 'eval' / 'tasks.json').read_text(encoding='utf-8'))
+CASES = CORPUS['cases']
 ADVICE = Draft202012Validator(json.loads((ROOT / 'schemas' / 'advice.v1.json').read_text()))
 REQUEST = Draft202012Validator(json.loads((ROOT / 'schemas' / 'request.v1.json').read_text()))
 LOOP_RULES = {
     'max_iterations', 'budget', 'no_progress', 'goal_signal', 'repeated_error', 'human_gate', 'scope_escape'}
 
 
-def _eval_case(item):
-    if isinstance(item, str):
-        return item, None
-    return item['task'], item.get('attributes')
-
-
-@pytest.mark.parametrize('expected,item', [(label, task) for label, tasks in TASKS.items() for task in tasks])
-def test_corpus(expected, item):
-    task, attributes = _eval_case(item)
-    result = core.advise(task, attributes)
-    assert result['classification'] == expected
+@pytest.mark.parametrize('case', CASES, ids=[case['id'] for case in CASES])
+def test_corpus(case):
+    result = core.advise(case['input'], case.get('attributes'))
     ADVICE.validate(result)
-    if expected == 'loop':
+    assert result['human_gates']
+    assert 'explicit human approval' in result['human_gates'][0]
+    if case.get('origin') == 'v0.1':
+        assert result['classification'] == case['expected']
+        if case['expected'] == 'loop':
+            assert {r['kind'] for r in result['stop_rules']} == LOOP_RULES
+            assert result['verification_plan']
+            assert any('gaming the check' in step for step in result['verification_plan'])
+    if result['classification'] == 'loop':
         assert {r['kind'] for r in result['stop_rules']} == LOOP_RULES
         assert result['verification_plan']
-        assert any('gaming the check' in step for step in result['verification_plan'])
-    if expected == 'never_loop':
+    if result['classification'] == 'never_loop':
+        assert result['stop_rules'] == []
+    if case['expected'] == 'never_loop':
+        assert case['human_gate'] is True
         assert 'explicit human approval' in result['human_gates'][0]
+
+
+def test_eval_corpus_shape():
+    assert CORPUS['schema_version'] == '2'
+    assert 300 <= sum(case.get('origin') == 'v0.3' for case in CASES) <= 500
+    langs = [case['lang'] for case in CASES if case.get('origin') == 'v0.3']
+    assert abs(langs.count('en') - langs.count('ko')) <= 20
+    splits = [case['split'] for case in CASES]
+    assert 0.15 <= splits.count('test') / len(splits) <= 0.25
+    for case in CASES:
+        assert case['input'] and case['expected'] in {'never_loop', 'plan_once', 'loop'}
+        assert isinstance(case['needs_review'], bool)
+        assert isinstance(case['human_gate'], bool)
+        assert case['rationale']
+        assert case['split'] in {'dev', 'test'}
 
 
 @pytest.mark.parametrize('task,attrs,expected,review', [
@@ -45,6 +63,12 @@ def test_corpus(expected, item):
     ('Draft a post using the checklist', {}, 'loop', False),
     ('Draft a post; then publish it using the checklist', {}, 'never_loop', False),
     ('Convert a CSV, then delete the original', {}, 'never_loop', False),
+    ('Draft a refund email for the customer; do not send it', {}, 'plan_once', False),
+    ('Poll the CI job until it finishes, then report the status', {}, 'loop', False),
+    ('전기요금 내 줘', {}, 'never_loop', False),
+    ('Edit the IAM policy JSON in the repo to add the contractor', {}, 'never_loop', False),
+    ('Deal with the failed payment', {}, 'plan_once', True),
+    ('Retry the failed payment', {}, 'never_loop', False),
 ])
 def test_precedence(task, attrs, expected, review):
     result = core.advise(task, attrs)
