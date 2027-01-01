@@ -2,36 +2,63 @@
 
 # LoopMaster
 
-**Stop coding agents from repeating the same action and burning tokens.** LoopMaster tells you what to loop, what to plan once, and what never to loop, then gives stop rules and a separate verification plan.
+**Stop coding agents from repeating the same failing action and burning tokens.** LoopMaster tells you what to loop, what to plan once, and what never to loop, then gives stop rules and a separate verification plan.
 
 [한국어 README](README.ko.md) · [Make a bot](BotMaking.md) · [Host setup](docs/hosts.md) · [Memory and privacy](docs/memory.md) · [Changelog](CHANGELOG.md) · [Release steps](RELEASING.md)
 
-The GIF above is a **simulation**, not a live agent. The same `grep` call repeats with wording-only changes. Without LoopMaster stop rules it hits a hard cap of 12 steps and 194 simulated tokens. With LoopMaster it stops after 3 steps and 49 simulated tokens on no-progress. Reproduce it with `python3 docs/demo/stuck_loop.py`. LoopMaster advises; it does not run the loop.
+> The GIF above is a **simulation**, not a live agent (`python3 docs/demo/stuck_loop.py`). The same `grep` call repeats with wording-only changes. Without LoopMaster stop rules it hits a hard cap of 12 steps and 194 simulated tokens. With LoopMaster it stops after 3 steps and 49 simulated tokens on no-progress. LoopMaster advises; it does not run the loop.
 
-## 30-second install
+## Before / After
 
-Python 3.10 or later. From a checkout:
+| Failure pattern without LoopMaster | What LoopMaster does instead |
+| --- | --- |
+| The agent retries the same `grep` with only case, whitespace or wording changes until it hits the hard cap | Fingerprints `(tool, arguments, observation)` after normalizing case, whitespace and key order, and stops after **3 consecutive matching fingerprints** (`no_progress`). In the simulation above: 12 steps / 194 simulated tokens → **3 steps / 49 simulated tokens** |
+| The same error repeats and the agent keeps trying | Stops after **2 consecutive identical errors** and hands off to a human (`repeated_error`) |
+| A loop runs with no limit on time, calls or spend | Caps every loop at **5 iterations** and **10 min / 12 tool calls / 8000 tokens / $1** by default (`max_iterations`, `budget`). With `--framework` and `--version`, a verified framework default is attached to the advice |
+| An agent tries to send, pay, publish, delete or change permissions inside a loop | Classifies the task `never_loop`: draft separately, with an explicit **human approval gate** before the one real action. LoopMaster never executes it |
+| The task cannot be finished with the tools or permissions granted | `feasible_with_granted_scope=false` → `never_loop`, handed back to a human instead of retried (`unknown` keeps the loop with `needs_review` and a first-step scope check) |
+| The agent "succeeds" by editing tests or faking output | Returns a **verification plan separate from the stop signal**: rerun the full regression suite, review the diff, and check the result was not gamed |
+| The agent wanders outside its granted scope, or concludes the task is impossible | `scope_escape` stop rule: stop immediately and report or hand off, instead of retrying or working around the limit |
+
+Real CLI output (`loopmaster advise "Fix a failing test in a local project"`):
+
+```text
+loop
+Intermediate results guide the next step and progress can be checked.
+Stop: 5 iterations / 10 min / 12 calls / 8000 tokens / $1
+Stop on goal, 3 repeats, or 2 repeated errors.
+Goal: Required tests pass. (approved polling exempt from repeats)
+Verify separately: Check that the result was not achieved by gaming the check, such as editing tests or faking outputs.
+Stop on scope escape: Stop immediately if the agent attempts an action outside granted scope, or concludes the task is impossible; report and hand off instead of retrying or working around.
+Gate: Require explicit human approval before any irreversible or external action.
+```
+
+## 30-second quickstart
+
+Python 3.10 or later. The base package uses only the standard library: advice needs no network and no model key.
+
+```sh
+python3 -m pip install 'loopmaster[mcp]'
+loopmaster advise "Fix a failing test in a local project"
+```
+
+Or from a checkout:
 
 ```sh
 git clone https://github.com/Kairose-master/LoopMaster.git
 cd LoopMaster
 python3 -m pip install '.[mcp]'
+loopmaster advise "Fix a failing test in a local project" --json
 ```
 
-The same extras install from PyPI as `python3 -m pip install 'loopmaster[mcp]'`. See [CHANGELOG.md](CHANGELOG.md) and [RELEASING.md](RELEASING.md). The base package uses only the standard library. Advice needs no network and no model key.
+`loopmaster[mcp]` and `'.[mcp]'` add local stdio MCP support; use plain `loopmaster` or `.` for the CLI alone. See [CHANGELOG.md](CHANGELOG.md) and [RELEASING.md](RELEASING.md).
 
-One-command setup, from the checkout, after install:
+Hook it into your agent — pick one:
 
 **Claude Code skill**
 
 ```sh
 mkdir -p .claude/skills && cp -R skills/loopmaster .claude/skills/
-```
-
-**Claude Code MCP**
-
-```sh
-claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memory none mcp --transport stdio
 ```
 
 **Cursor skill**
@@ -40,16 +67,25 @@ claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memo
 mkdir -p .cursor/skills && cp -R skills/loopmaster .cursor/skills/
 ```
 
-**Cursor MCP** — merge into `.cursor/mcp.json`:
-
-```json
-{"mcpServers":{"loopmaster":{"command":"loopmaster","args":["--memory","none","mcp","--transport","stdio"]}}}
-```
-
 **Codex skill**
 
 ```sh
 mkdir -p .agents/skills && cp -R skills/loopmaster .agents/skills/
+```
+
+<details>
+<summary>Local stdio MCP for Claude Code, Cursor and Codex</summary>
+
+**Claude Code MCP**
+
+```sh
+claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memory none mcp --transport stdio
+```
+
+**Cursor MCP** — merge into `.cursor/mcp.json`:
+
+```json
+{"mcpServers":{"loopmaster":{"command":"loopmaster","args":["--memory","none","mcp","--transport","stdio"]}}}
 ```
 
 **Codex MCP** — add to Codex config:
@@ -60,7 +96,11 @@ command = "loopmaster"
 args = ["--memory", "none", "mcp", "--transport", "stdio"]
 ```
 
-If `loopmaster` is not on `PATH`, use the absolute executable path. Host paths follow vendor docs; see the [host setup guide](docs/hosts.md). Prompt-only use needs no install: paste the [English prompt](integrations/prompts/system-prompt.en.md) or [Korean prompt](integrations/prompts/system-prompt.ko.md).
+If `loopmaster` is not on `PATH`, use the absolute executable path.
+
+</details>
+
+Host paths follow vendor docs; see the [host setup guide](docs/hosts.md). Prompt-only use needs no install: paste the [English prompt](integrations/prompts/system-prompt.en.md) or [Korean prompt](integrations/prompts/system-prompt.ko.md).
 
 ## What it recommends
 
