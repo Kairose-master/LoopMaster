@@ -2,36 +2,63 @@
 
 # LoopMaster
 
-**코딩 에이전트가 같은 행동을 반복하며 토큰을 태우기 전에 멈춤 기준을 줍니다.** 무엇을 루프할지, 무엇을 한 번만 계획할지, 무엇을 절대 루프하면 안 되는지와 별도의 검증 계획을 권고합니다.
+**코딩 에이전트가 같은 실패 행동을 반복하며 토큰을 태우기 전에 멈춤 기준을 줍니다.** 무엇을 루프할지, 무엇을 한 번만 계획할지, 무엇을 절대 루프하면 안 되는지와 별도의 검증 계획을 권고합니다.
 
 [English README](README.md) · [루프봇 만들기](BotMaking.md) · [호스트 설정](docs/hosts.md) · [기억과 개인정보](docs/memory.md) · [변경 기록](CHANGELOG.md) · [배포 절차](RELEASING.md)
 
-위 GIF는 실제 에이전트가 아니라 **시뮬레이션**입니다. 같은 `grep` 호출이 문구만 바뀐 채 반복됩니다. LoopMaster 멈춤 규칙이 없으면 12단계·시뮬레이션 토큰 194에서 상한에 걸립니다. 규칙을 적용하면 진행 없음으로 3단계·시뮬레이션 토큰 49에서 멈춥니다. `python3 docs/demo/stuck_loop.py`로 재현할 수 있습니다. LoopMaster는 권고만 하며 루프를 대신 실행하지 않습니다.
+> 위 GIF는 실제 에이전트가 아니라 **시뮬레이션**입니다(`python3 docs/demo/stuck_loop.py`). 같은 `grep` 호출이 문구만 바뀐 채 반복됩니다. LoopMaster 멈춤 규칙이 없으면 12단계·시뮬레이션 토큰 194에서 상한에 걸립니다. 규칙을 적용하면 진행 없음으로 3단계·시뮬레이션 토큰 49에서 멈춥니다. LoopMaster는 권고만 하며 루프를 대신 실행하지 않습니다.
 
-## 30초 설치
+## 적용 전 / 적용 후
 
-Python 3.10 이상. 저장소에서:
+| LoopMaster 없이 생기는 실패 패턴 | LoopMaster가 하는 일 |
+| --- | --- |
+| 에이전트가 대소문자·공백·문구만 바꾼 같은 `grep`을 상한까지 반복 | 대소문자·공백·키 순서를 정규화한 `(tool, arguments, observation)` 지문이 **3회 연속 일치**하면 중단(`no_progress`). 위 시뮬레이션에서 12단계·시뮬레이션 토큰 194 → **3단계·49** |
+| 같은 오류가 반복되는데 계속 시도 | **같은 오류 2회 연속**이면 중단하고 사람에게 인계(`repeated_error`) |
+| 시간·호출 수·비용 제한 없이 루프가 계속됨 | 모든 루프에 기본 **최대 5회 반복**과 **10분 / 도구 호출 12회 / 토큰 8000 / $1** 예산 상한을 적용(`max_iterations`, `budget`). `--framework`와 `--version`을 주면 검증된 프레임워크 기본값이 권고에 함께 붙음 |
+| 에이전트가 루프 안에서 발송·결제·게시·삭제·권한 변경을 시도 | 작업을 `never_loop`로 분류: 초안은 따로, 실제 행동 전에는 명시적 **사람 승인 게이트**. LoopMaster는 실행하지 않음 |
+| 준 도구나 권한만으로는 끝낼 수 없는 작업 | `feasible_with_granted_scope=false` → `never_loop`로 사람에게 인계(`unknown`이면 `needs_review`와 첫 단계 범위 확인을 붙여 루프 유지) |
+| 테스트를 고치거나 출력을 조작해 "성공"으로 보고 | 멈춤 신호와 별개인 **검증 계획** 반환: 전체 회귀 테스트 재실행, diff 검토, 검증을 게이밍하지 않았는지 확인 |
+| 허용 범위를 벗어나거나 불가능하다고 판단한 뒤에도 계속 시도 | `scope_escape` 규칙: 즉시 멈추고 보고·인계, 우회하거나 다시 시도하지 않음 |
+
+실제 CLI 출력(`loopmaster advise "Fix a failing test in a local project"`):
+
+```text
+loop
+Intermediate results guide the next step and progress can be checked.
+Stop: 5 iterations / 10 min / 12 calls / 8000 tokens / $1
+Stop on goal, 3 repeats, or 2 repeated errors.
+Goal: Required tests pass. (approved polling exempt from repeats)
+Verify separately: Check that the result was not achieved by gaming the check, such as editing tests or faking outputs.
+Stop on scope escape: Stop immediately if the agent attempts an action outside granted scope, or concludes the task is impossible; report and hand off instead of retrying or working around.
+Gate: Require explicit human approval before any irreversible or external action.
+```
+
+## 30초 빠른 시작
+
+Python 3.10 이상. 기본 패키지는 표준 라이브러리만 쓰며, 권고에 네트워크나 모델 키가 필요하지 않습니다.
+
+```sh
+python3 -m pip install 'loopmaster[mcp]'
+loopmaster advise "테스트가 실패하는 원인을 찾아 코드 수정 계획을 세워 줘"
+```
+
+저장소에서 직접 설치하려면:
 
 ```sh
 git clone https://github.com/Kairose-master/LoopMaster.git
 cd LoopMaster
 python3 -m pip install '.[mcp]'
+loopmaster advise "테스트가 실패하는 원인을 찾아 코드 수정 계획을 세워 줘" --json
 ```
 
-PyPI에서는 `python3 -m pip install 'loopmaster[mcp]'`로 설치할 수 있습니다. [CHANGELOG.md](CHANGELOG.md)와 [RELEASING.md](RELEASING.md)를 참고하세요. 기본 패키지는 표준 라이브러리만 쓰며, 권고에 네트워크나 모델 키가 필요하지 않습니다.
+`loopmaster[mcp]`와 `'.[mcp]'`는 로컬 stdio MCP 지원을 추가합니다. CLI만 쓸 거면 `loopmaster` 또는 `.`로 설치하세요. [CHANGELOG.md](CHANGELOG.md)와 [RELEASING.md](RELEASING.md)를 참고하세요.
 
-설치 후 저장소에서 한 줄로 연결합니다.
+에이전트에 연결하기 — 하나만 고르세요:
 
 **Claude Code 스킬**
 
 ```sh
 mkdir -p .claude/skills && cp -R skills/loopmaster .claude/skills/
-```
-
-**Claude Code MCP**
-
-```sh
-claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memory none mcp --transport stdio
 ```
 
 **Cursor 스킬**
@@ -40,19 +67,28 @@ claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memo
 mkdir -p .cursor/skills && cp -R skills/loopmaster .cursor/skills/
 ```
 
-**Cursor MCP** — `.cursor/mcp.json`에 합칩니다.
-
-```json
-{"mcpServers":{"loopmaster":{"command":"loopmaster","args":["--memory","none","mcp","--transport","stdio"]}}}
-```
-
 **Codex 스킬**
 
 ```sh
 mkdir -p .agents/skills && cp -R skills/loopmaster .agents/skills/
 ```
 
-**Codex MCP** — Codex 설정에 추가합니다.
+<details>
+<summary>Claude Code·Cursor·Codex 로컬 stdio MCP</summary>
+
+**Claude Code MCP**
+
+```sh
+claude mcp add --transport stdio loopmaster -- "$(command -v loopmaster)" --memory none mcp --transport stdio
+```
+
+**Cursor MCP** — `.cursor/mcp.json`에 합칩니다:
+
+```json
+{"mcpServers":{"loopmaster":{"command":"loopmaster","args":["--memory","none","mcp","--transport","stdio"]}}}
+```
+
+**Codex MCP** — Codex 설정에 추가합니다:
 
 ```toml
 [mcp_servers.loopmaster]
@@ -60,7 +96,11 @@ command = "loopmaster"
 args = ["--memory", "none", "mcp", "--transport", "stdio"]
 ```
 
-`loopmaster`가 `PATH`에 없으면 실행 파일의 절대 경로를 쓰세요. 호스트 경로는 각 벤더 문서를 따르며, 자세한 내용은 [호스트 설정 안내](docs/hosts.md)에 있습니다. 설치 없이 쓰려면 [한국어 프롬프트](integrations/prompts/system-prompt.ko.md)를 붙여 넣으면 됩니다.
+`loopmaster`가 `PATH`에 없으면 실행 파일의 절대 경로를 쓰세요.
+
+</details>
+
+호스트 경로는 각 벤더 문서를 따르며, 자세한 내용은 [호스트 설정 안내](docs/hosts.md)에 있습니다. 설치 없이 쓰려면 [한국어 프롬프트](integrations/prompts/system-prompt.ko.md) 또는 [English prompt](integrations/prompts/system-prompt.en.md)를 붙여 넣으면 됩니다.
 
 ## 무엇을 권고하나
 
